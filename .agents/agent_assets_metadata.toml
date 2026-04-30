@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "YAhZEi3F8Zqv39siUyvAA"
+uri = "file://exports/ai-builder-source.tar.gz"
+type = "unspecified"
+title = "Mã nguồn dự án (tar.gz)"
+
+[[outputs]]
+id = "LbtKAqezjfG7mtS7q1hMi"
+uri = "file://exports/database-dump.txt"
+type = "text"
+title = "Bản sao lưu database (PostgreSQL dump - đổi đuôi .sql sau khi tải)"

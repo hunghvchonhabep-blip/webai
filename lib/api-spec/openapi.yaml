@@ -1,0 +1,614 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: AI Website Builder API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: auth
+  - name: account
+  - name: sites
+  - name: templates
+  - name: admin
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      responses:
+        "204":
+          description: Logged out
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      responses:
+        "200":
+          description: Current user (or anonymous)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MeOrAnonymous" }
+
+  /account/transactions:
+    get:
+      operationId: listMyTransactions
+      tags: [account]
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PointTransaction" }
+  /account/topups:
+    get:
+      operationId: listMyTopups
+      tags: [account]
+      responses:
+        "200":
+          description: My topup requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TopupRequest" }
+    post:
+      operationId: createTopup
+      tags: [account]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTopupInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TopupRequest" }
+  /account/affiliate:
+    get:
+      operationId: getMyAffiliate
+      tags: [account]
+      responses:
+        "200":
+          description: Affiliate dashboard
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AffiliateSummary" }
+  /account/pricing:
+    get:
+      operationId: getPricing
+      tags: [account]
+      responses:
+        "200":
+          description: Pricing tiers + costs
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pricing" }
+
+  /sites:
+    get:
+      operationId: listSites
+      tags: [sites]
+      responses:
+        "200":
+          description: List of sites
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SiteSummary" }
+    post:
+      operationId: createSite
+      tags: [sites]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateSiteInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+  /sites/recent:
+    get:
+      operationId: listRecentSites
+      tags: [sites]
+      responses:
+        "200":
+          description: Recent sites
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SiteSummary" }
+  /sites/stats:
+    get:
+      operationId: getSiteStats
+      tags: [sites]
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteStats" }
+  /sites/generate:
+    post:
+      operationId: generateSite
+      tags: [sites]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenerateSiteInput" }
+      responses:
+        "200":
+          description: Generated site
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+  /sites/{id}:
+    get:
+      operationId: getSite
+      tags: [sites]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Site
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+    patch:
+      operationId: updateSite
+      tags: [sites]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateSiteInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+    delete:
+      operationId: deleteSite
+      tags: [sites]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Deleted }
+  /sites/{id}/refine:
+    post:
+      operationId: refineSite
+      tags: [sites]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefineSiteInput" }
+      responses:
+        "200":
+          description: Refined
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      responses:
+        "200":
+          description: Templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Template" }
+
+  /admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminUser" }
+  /admin/users/{id}/adjust:
+    post:
+      operationId: adminAdjustPoints
+      tags: [admin]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdjustPointsInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+  /admin/topups:
+    get:
+      operationId: adminListTopups
+      tags: [admin]
+      responses:
+        "200":
+          description: Topups
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminTopup" }
+  /admin/topups/{id}/decision:
+    post:
+      operationId: adminDecideTopup
+      tags: [admin]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TopupDecisionInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminTopup" }
+  /admin/commissions:
+    get:
+      operationId: adminListCommissions
+      tags: [admin]
+      responses:
+        "200":
+          description: Commissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminCommission" }
+  /admin/commissions/{id}/pay:
+    post:
+      operationId: adminPayCommission
+      tags: [admin]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Paid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminCommission" }
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties: { status: { type: string } }
+      required: [status]
+
+    Me:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string }
+        points: { type: integer }
+        referralCode: { type: string }
+        commissionVnd: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, email, name, role, points, referralCode, commissionVnd, createdAt]
+    MeOrAnonymous:
+      type: object
+      properties:
+        user:
+          oneOf:
+            - { $ref: "#/components/schemas/Me" }
+            - { type: "null" }
+      required: [user]
+    RegisterInput:
+      type: object
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 6 }
+        name: { type: string, minLength: 1 }
+        referralCode: { type: string, nullable: true }
+      required: [email, password, name]
+    LoginInput:
+      type: object
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+      required: [email, password]
+
+    PointTransaction:
+      type: object
+      properties:
+        id: { type: string }
+        delta: { type: integer }
+        reason: { type: string }
+        siteId: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, delta, reason, createdAt]
+
+    TopupRequest:
+      type: object
+      properties:
+        id: { type: string }
+        amountVnd: { type: integer }
+        points: { type: integer }
+        method: { type: string }
+        status: { type: string }
+        proofNote: { type: string, nullable: true }
+        adminNote: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        processedAt: { type: string, format: date-time, nullable: true }
+      required: [id, amountVnd, points, method, status, createdAt]
+    CreateTopupInput:
+      type: object
+      properties:
+        amountVnd: { type: integer, minimum: 10000 }
+        method: { type: string, enum: [vnpay, momo, banktransfer] }
+        proofNote: { type: string, nullable: true }
+      required: [amountVnd, method]
+
+    AffiliateSummary:
+      type: object
+      properties:
+        referralCode: { type: string }
+        commissionVnd: { type: integer }
+        commissionRatePct: { type: integer }
+        referredCount: { type: integer }
+        recentReferrals:
+          type: array
+          items: { $ref: "#/components/schemas/AffiliateReferral" }
+        commissions:
+          type: array
+          items: { $ref: "#/components/schemas/CommissionEntry" }
+      required: [referralCode, commissionVnd, commissionRatePct, referredCount, recentReferrals, commissions]
+    AffiliateReferral:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        joinedAt: { type: string, format: date-time }
+      required: [id, name, email, joinedAt]
+    CommissionEntry:
+      type: object
+      properties:
+        id: { type: string }
+        amountVnd: { type: integer }
+        status: { type: string }
+        sourceUserName: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, amountVnd, status, sourceUserName, createdAt]
+
+    Pricing:
+      type: object
+      properties:
+        signupBonus: { type: integer }
+        generateCost: { type: integer }
+        refineCost: { type: integer }
+        commissionRatePct: { type: integer }
+        tiers:
+          type: array
+          items: { $ref: "#/components/schemas/PricingTier" }
+      required: [signupBonus, generateCost, refineCost, commissionRatePct, tiers]
+    PricingTier:
+      type: object
+      properties:
+        amountVnd: { type: integer }
+        points: { type: integer }
+        bonusPct: { type: integer }
+        label: { type: string }
+      required: [amountVnd, points, bonusPct, label]
+
+    Site:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        prompt: { type: string }
+        html: { type: string }
+        format: { type: string, enum: [html, php, nodejs, wordpress] }
+        files:
+          type: array
+          items: { $ref: "#/components/schemas/SiteFile" }
+        industry: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, title, description, prompt, html, format, files, createdAt, updatedAt]
+    SiteFile:
+      type: object
+      properties:
+        path: { type: string }
+        content: { type: string }
+      required: [path, content]
+    SiteSummary:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        industry: { type: string, nullable: true }
+        updatedAt: { type: string, format: date-time }
+      required: [id, title, description, updatedAt]
+    GenerateSiteInput:
+      type: object
+      properties:
+        prompt: { type: string, minLength: 4 }
+        industry: { type: string, nullable: true }
+        style: { type: string, nullable: true }
+        format: { type: string, enum: [html, php, nodejs, wordpress] }
+      required: [prompt]
+    CreateSiteInput:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        prompt: { type: string }
+        html: { type: string }
+        industry: { type: string, nullable: true }
+      required: [title, description, prompt, html]
+    UpdateSiteInput:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        html: { type: string }
+        industry: { type: string, nullable: true }
+    RefineSiteInput:
+      type: object
+      properties:
+        instruction: { type: string, minLength: 2 }
+      required: [instruction]
+    SiteStats:
+      type: object
+      properties:
+        totalSites: { type: integer }
+        sitesThisWeek: { type: integer }
+        topIndustries:
+          type: array
+          items:
+            type: object
+            properties:
+              industry: { type: string }
+              count: { type: integer }
+            required: [industry, count]
+      required: [totalSites, sitesThisWeek, topIndustries]
+    Template:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        prompt: { type: string }
+        industry: { type: string }
+        emoji: { type: string }
+        previewHtml: { type: string }
+        accentColor: { type: string }
+      required: [id, title, description, prompt, industry, emoji, previewHtml, accentColor]
+
+    AdminUser:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string }
+        points: { type: integer }
+        commissionVnd: { type: integer }
+        referralCode: { type: string }
+        referredByUserId: { type: string, nullable: true }
+        sitesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, email, name, role, points, commissionVnd, referralCode, sitesCount, createdAt]
+    AdjustPointsInput:
+      type: object
+      properties:
+        delta: { type: integer }
+        reason: { type: string, minLength: 1 }
+      required: [delta, reason]
+    AdminTopup:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        userName: { type: string }
+        userEmail: { type: string }
+        amountVnd: { type: integer }
+        points: { type: integer }
+        method: { type: string }
+        status: { type: string }
+        proofNote: { type: string, nullable: true }
+        adminNote: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        processedAt: { type: string, format: date-time, nullable: true }
+      required: [id, userId, userName, userEmail, amountVnd, points, method, status, createdAt]
+    TopupDecisionInput:
+      type: object
+      properties:
+        decision: { type: string, enum: [approve, reject] }
+        adminNote: { type: string, nullable: true }
+      required: [decision]
+    AdminCommission:
+      type: object
+      properties:
+        id: { type: string }
+        affiliateUserId: { type: string }
+        affiliateName: { type: string }
+        sourceUserName: { type: string }
+        amountVnd: { type: integer }
+        status: { type: string }
+        note: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        paidAt: { type: string, format: date-time, nullable: true }
+      required: [id, affiliateUserId, affiliateName, sourceUserName, amountVnd, status, createdAt]
